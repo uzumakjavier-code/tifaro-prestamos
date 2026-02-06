@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel Administrador</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <div class="container">
+    <h1>Solicitudes recibidas</h1>
+    <div id="lista"></div>
+  </div>
+
+  <script>
+    async function cargar() {
+      const res = await fetch("/api/solicitudes");
+      const datos = await res.json();
+
+      const cont = document.getElementById("lista");
+      cont.innerHTML = "";
+
+      datos.forEach(s => {
+        cont.innerHTML += `
+          <div style="border:1px solid #ccc; padding:10px; margin:10px 0;">
+            <p><b>${s.nombre}</b> - ${s.cedula}</p>
+            <p>Monto: $${s.monto}</p>
+            <p>Estado: ${s.estado}</p>
+
+            <button onclick="aprobar('${s._id}')">Aprobar</button>
+            <button onclick="rechazar('${s._id}')">Rechazar</button>
+          </div>
+        `;
+      });
+    }
+
+    async function aprobar(id) {
+      await fetch(`/api/aprobar/${id}`, { method: "POST" });
+      cargar();
+    }
+
+    async function rechazar(id) {
+      await fetch(`/api/rechazar/${id}`, { method: "POST" });
+      cargar();
+    }
+
+    cargar();
+  </script>
+
+</body>
+</html>
